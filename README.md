@@ -1,2 +1,19 @@
 # TowerDefGKedition
-TowerDefGKedition is a browser-based Tower Defense game where strategy, planning and resource management are the keys to victory. Build defensive towers, upgrade your defenses, face increasingly challenging enemy waves and protect your base. Featuring multiple towers, enemy types, maps and progression systems. Built with HTML, CSS and JavaScript.
+
+A touch-first tower defense game that runs directly in a modern browser. It is built with HTML, CSS, vanilla JavaScript modules, and Canvas; there are no packages or build step.
+
+## Run locally
+
+From the project directory, start any static web server, for example:
+
+```sh
+python3 -m http.server 8000
+```
+
+Open `http://localhost:8000` in a browser. The game saves scores, unlocked battlefields, achievements, difficulty, and audio settings in local storage.
+
+## Play
+
+Choose a defense, then tap or click open ground to place it. Tap a deployed tower to inspect it, upgrade it, or sell it. Start each wave when ready; pause or change speed at any time. On desktop, `1`–`6` select a defense, `Space` pauses, and `Esc` cancels placement.
+
+Campaign unlocks three battlefields as you finish each 30-wave operation. Endless continues until the core is lost, and Challenge offers a shorter run with restricted defenses. Relaxed, Standard, and Veteran difficulty settings are available.
