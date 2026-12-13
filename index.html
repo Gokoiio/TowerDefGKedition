@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#101b25">
+    <title>TowerDefGKedition — Hold the line</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="css/style.css">
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="TowerDefGKedition home">
+          <span class="brand-mark">T<span>+</span></span>
+          <span class="brand-name">TOWERDEF<span>GKEDITION</span></span>
+        </a>
+        <div class="top-stats" aria-live="polite">
+          <div class="stat"><span class="stat-icon coin-icon">◆</span><span id="money">650</span><small>GOLD</small></div>
+          <div class="stat"><span class="stat-icon heart-icon">♥</span><span id="lives">20</span><small>CORE</small></div>
+          <div class="stat"><span class="stat-icon score-icon">✦</span><span id="score">0</span><small>SCORE</small></div>
+        </div>
+        <button id="sound-toggle" class="icon-button" aria-label="Toggle sound" title="Sound settings">♫</button>
+      </header>
+
+      <section class="game-shell">
+        <aside id="left-panel" class="left-panel panel">
+          <div class="panel-heading"><span>DEFENSES</span><span class="eyebrow">SELECT TO BUILD</span></div>
+          <div id="tower-list" class="tower-list"></div>
+          <div class="mobile-settings">
+            <label>MODE <select id="mobile-mode-select"><option value="campaign">Campaign</option><option value="endless">Endless</option><option value="challenge">Challenge</option></select></label>
+            <label>FIELD <select id="mobile-map-select"></select></label>
+            <label>LEVEL <select id="mobile-difficulty-select"><option value="standard">Standard</option><option value="relaxed">Relaxed</option><option value="veteran">Veteran</option></select></label>
+          </div>
+          <div class="mobile-preview"><span id="mobile-preview-title">NEXT · SCOUTS APPROACHING</span><span id="mobile-preview-enemies"></span></div>
+          <div id="mobile-selection" class="mobile-selection hidden"></div>
+          <div class="shop-hint">Tap a defense, then tap a clear spot on the battlefield.</div>
+          <div class="panel-separator"></div>
+          <div class="achievement-line"><span>✧</span><span id="achievement">First deployment awaits</span></div>
+        </aside>
+
+        <section class="battle-area">
+          <div class="battle-toolbar">
+            <div class="mission">
+              <span class="mission-dot"></span>
+              <span id="map-title">SUNMEADOW PASS</span>
+              <span class="divider">/</span>
+              <span id="mode-label">CAMPAIGN</span>
+            </div>
+            <div class="battle-tools">
+              <button id="pause-button" class="tool-button" title="Pause (Space)">Ⅱ <span>PAUSE</span></button>
+              <div class="speed-control" role="group" aria-label="Game speed">
+                <button data-speed="1" class="speed active">1×</button><button data-speed="2" class="speed">2×</button><button data-speed="3" class="speed">3×</button>
+              </div>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="battlefield" aria-label="Tower defense battlefield"></canvas>
+            <div id="toast" class="toast" aria-live="polite"></div>
+            <div id="pause-shade" class="pause-shade hidden"><span>Ⅱ</span><strong>GAME PAUSED</strong><small>Tap resume when you're ready</small></div>
+            <div class="map-stamp" id="map-stamp">FIELD 01</div>
+          </div>
+          <div class="battle-footer">
+            <div class="wave-info">
+              <div class="wave-number"><small>WAVE</small><strong id="wave">0<span> / 30</span></strong></div>
+              <div class="wave-progress"><div class="progress-label"><span id="wave-status">READY TO DEPLOY</span><span id="enemy-count">0 ENEMIES</span></div><div class="progress-track"><div id="wave-progress" class="progress-fill"></div></div></div>
+            </div>
+            <button id="wave-button" class="primary-button"><span class="button-symbol">▶</span><span id="wave-button-label">START WAVE 1</span></button>
+          </div>
+        </section>
+
+        <aside class="right-panel panel">
+          <div class="panel-heading"><span>FIELD INTEL</span><span id="wave-badge" class="wave-badge">WAVE 01</span></div>
+          <div id="intel-content">
+            <div class="intel-card">
+              <div class="intel-label">NEXT WAVE</div>
+              <h2 id="preview-title">Scouts approaching</h2>
+              <p id="preview-copy">Light units are on the move. Build a balanced defense to hold the pass.</p>
+              <div id="preview-enemies" class="enemy-preview"></div>
+            </div>
+            <div class="intel-card map-card">
+              <div class="intel-label">OPERATION</div>
+              <label class="select-label" for="mode-select">Game mode</label>
+              <select id="mode-select"><option value="campaign">Campaign</option><option value="endless">Endless</option><option value="challenge">Challenge</option></select>
+              <label class="select-label" for="map-select">Battlefield</label>
+              <select id="map-select"></select>
+              <label class="select-label" for="difficulty-select">Difficulty</label>
+              <select id="difficulty-select"><option value="standard">Standard</option><option value="relaxed">Relaxed</option><option value="veteran">Veteran</option></select>
+              <div class="map-description" id="map-description"></div>
+            </div>
+            <div class="intel-card best-card">
+              <div class="intel-label">PERSONAL BEST</div>
+              <div class="best-score"><span>✦</span><strong id="best-score">0</strong><small>BEST SCORE</small></div>
+            </div>
+          </div>
+          <div id="selected-content" class="hidden"></div>
+        </aside>
+      </section>
+
+      <footer class="bottom-bar">
+        <span><i class="legend-dot path-dot"></i> ENEMY ROUTE <i class="legend-dot range-dot"></i> TOWER RANGE</span>
+        <span class="keys-help">Keyboard: <kbd>Space</kbd> pause <kbd>Esc</kbd> cancel placement</span>
+        <button id="restart-button" class="text-button">↻ RESTART</button>
+      </footer>
+    </main>
+    <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-card">
+        <div id="modal-symbol" class="modal-symbol">✦</div><div class="eyebrow" id="modal-kicker">MISSION REPORT</div>
+        <h1 id="modal-title">Wave secured</h1><p id="modal-copy"></p>
+        <div id="modal-stats" class="modal-stats"></div>
+        <button id="modal-action" class="primary-button">CONTINUE</button>
+      </div>
+    </div>
+    <div id="audio-popover" class="audio-popover hidden">
+      <label>Music <input id="music-volume" type="range" min="0" max="100" value="24"></label>
+      <label>Effects <input id="effects-volume" type="range" min="0" max="100" value="60"></label>
+      <button id="mute-button" class="text-button">MUTE ALL</button>
+    </div>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
