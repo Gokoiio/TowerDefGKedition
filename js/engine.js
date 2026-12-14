@@ -195,7 +195,9 @@ export class GameEngine {
   }
 
   towerStats(tower) {
-    const d=TOWERS[tower.type],lv=tower.level-1;
+    const d=TOWERS[tower.type];
+    if(!d)return {range:0,damage:0,rate:.5,splash:0,slow:0,chain:0};
+    const lv=(tower.level||1)-1;
     if(tower.type==='support')return {
       range:d.range+lv*14,rateBoost:d.rateBoost+lv*.04,rangeBoost:d.rangeBoost+lv*6
     };
@@ -211,16 +213,17 @@ export class GameEngine {
   }
 
   updateTower(t,dt) {
-    if(t.type==='support')return;
-    t.cooldown-=dt;const d=TOWERS[t.type],stats=this.towerStats(t);
+    if(t.type==='support'||!TOWERS[t.type])return;
+    t.cooldown=typeof t.cooldown==='number'?t.cooldown-dt:.05;
+    const d=TOWERS[t.type],stats=this.towerStats(t);
     if(t.cooldown>0)return;
     const targets=this.enemies.filter(e=>distance(t,e)<=stats.range).sort((a,b)=>{
-      if(t.targeting==='strongest')return b.hp-a.hp||b.progress-a.progress;
-      if(t.targeting==='closest')return distance(t,a)-distance(t,b)||b.progress-a.progress;
+      if((t.targeting||'first')==='strongest')return b.hp-a.hp||b.progress-a.progress;
+      if((t.targeting||'first')==='closest')return distance(t,a)-distance(t,b)||b.progress-a.progress;
       return b.progress-a.progress;
     });
     const target=targets[0];if(!target)return;
-    t.cooldown=stats.rate;
+    t.cooldown=Math.max(.05,stats.rate||d.rate||.5);
     const speed=t.type==='cannon'?260:t.type==='sniper'?650:520;
     this.projectiles.push({x:t.x,y:t.y,targetId:target.id,targetX:target.x,targetY:target.y,speed,damage:stats.damage,type:t.type,
       color:d.projectile,splash:stats.splash,slow:stats.slow,chain:stats.chain,level:t.level});
@@ -412,7 +415,9 @@ export class GameEngine {
 
   drawProjectiles(c) {
     for(const p of this.projectiles){
-      c.strokeStyle=p.color+'88';c.lineWidth=p.type==='sniper'?3:2;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x-(p.targetX-p.x)*.055,p.y-(p.targetY-p.y)*.055);c.stroke();
+      c.save();
+      c.strokeStyle=p.color+'55';c.lineWidth=p.type==='sniper'?4:2;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.targetX,p.targetY);c.stroke();
+      c.globalAlpha=.16;c.strokeStyle=p.color;c.lineWidth=p.type==='sniper'?8:5;c.stroke();c.restore();
       c.fillStyle=p.color;c.beginPath();c.arc(p.x,p.y,p.type==='cannon'?5:3,0,Math.PI*2);c.fill();
     }
   }
