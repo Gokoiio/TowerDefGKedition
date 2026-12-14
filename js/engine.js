@@ -3,6 +3,7 @@ import { MAPS, TOWERS, ENEMIES, getWave } from './data.js';
 const W = 1000;
 const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
 const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
+const targetingModes = ['first','strongest','closest'];
 
 function segmentDistance(p,a,b) {
   const dx=b.x-a.x,dy=b.y-a.y, length=dx*dx+dy*dy;
@@ -87,13 +88,20 @@ export class GameEngine {
   cancelPlacement() { this.placement=null; this.emitUpdate(); this.draw(); }
   selectTower(id) { this.placement=null; this.selectedTower=this.towers.find(t=>t.id===id)||null; this.emitUpdate(); this.draw(); }
 
+  setTargeting(mode) {
+    if(!this.selectedTower||!targetingModes.includes(mode))return false;
+    this.selectedTower.targeting=mode;
+    this.emitUpdate();this.draw();return true;
+  }
+
   placeTower(type,x,y) {
     const data=TOWERS[type];
     if (!data || !this.allowedTowers().includes(type)) return false;
     if (this.money<data.cost) { this.callbacks.onMessage?.('Not enough gold for this defense.'); return false; }
     if (!this.canPlace(x,y)) { this.callbacks.onMessage?.('That spot is blocked. Choose open ground.'); return false; }
     this.money-=data.cost;
-    const tower={id:this.nextId++,type,x,y,level:1,cooldown:.2,invested:data.cost,kills:0};
+    const tower={id:this.nextId++,type,x,y,level:1,cooldown:.2,invested:data.cost,kills:0,
+      targeting:type==='sniper'?'strongest':'first'};
     this.towers.push(tower); this.selectedTower=tower; this.placement=null;
     this.callbacks.onSound?.('build'); this.callbacks.onAchievementCheck?.('build');
     this.emitUpdate(); this.draw(); return true;
@@ -195,7 +203,8 @@ export class GameEngine {
     t.cooldown-=dt;const d=TOWERS[t.type],stats=this.towerStats(t);
     if(t.cooldown>0)return;
     const targets=this.enemies.filter(e=>distance(t,e)<=stats.range).sort((a,b)=>{
-      if(t.type==='sniper')return b.hp-a.hp||b.progress-a.progress;
+      if(t.targeting==='strongest')return b.hp-a.hp||b.progress-a.progress;
+      if(t.targeting==='closest')return distance(t,a)-distance(t,b)||b.progress-a.progress;
       return b.progress-a.progress;
     });
     const target=targets[0];if(!target)return;

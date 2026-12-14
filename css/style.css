@@ -41,3 +41,13 @@ html,body{background:
 .bottom-bar{border-top-color:#263e46}
 .achievement-line{border-radius:7px;background:rgba(200,239,130,.035);padding:8px;margin-top:auto}
 .panel-separator{margin:10px 0}
+.targeting-control{margin:12px 0 4px}
+.targeting-control>span{display:block;color:#91a69c;font:8px var(--mono);letter-spacing:.8px;margin-bottom:6px}
+.targeting-control>div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:3px;border:1px solid #2d4348;border-radius:7px;background:#14252d}
+.target-button{min-height:27px;border:0;border-radius:5px;background:transparent;color:#9eb0a6;font:700 8px var(--mono);letter-spacing:.2px}
+.target-button:hover{color:var(--text);background:#263a3c}
+.target-button[aria-pressed="true"]{color:#1a2b27;background:var(--lime);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.mobile-selection .targeting-control{margin:6px 0}
+.mobile-selection .targeting-control>span{margin-bottom:3px;font-size:7px}
+.mobile-selection .targeting-control>div{gap:2px;padding:2px}
+.mobile-selection .target-button{min-height:24px;padding:0 3px;font-size:7px}
