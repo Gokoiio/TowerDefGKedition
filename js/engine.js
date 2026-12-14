@@ -195,11 +195,22 @@ export class GameEngine {
 
   towerStats(tower) {
     const d=TOWERS[tower.type],lv=tower.level-1;
-    return {range:d.range+lv*8,damage:Math.round(d.damage*(1+lv*.48)),rate:d.rate*(1-lv*.095),splash:d.splash?d.splash+lv*9:0,
+    if(tower.type==='support')return {
+      range:d.range+lv*14,rateBoost:d.rateBoost+lv*.04,rangeBoost:d.rangeBoost+lv*6
+    };
+    const support=this.towers
+      .filter(other=>other.type==='support'&&distance(tower,other)<=this.towerStats(other).range)
+      .sort((a,b)=>b.level-a.level)[0];
+    const supportStats=support?this.towerStats(support):null;
+    return {range:d.range+lv*8+(supportStats?.rangeBoost||0),
+      damage:Math.round(d.damage*(1+lv*.48)),
+      rate:d.rate*(1-lv*.095)/(1+(supportStats?.rateBoost||0)),
+      splash:d.splash?d.splash+lv*9:0,
       slow:d.slow?Math.max(.25,d.slow-lv*.055):0,chain:d.chain?d.chain+Math.floor(lv/2):0};
   }
 
   updateTower(t,dt) {
+    if(t.type==='support')return;
     t.cooldown-=dt;const d=TOWERS[t.type],stats=this.towerStats(t);
     if(t.cooldown>0)return;
     const targets=this.enemies.filter(e=>distance(t,e)<=stats.range).sort((a,b)=>{
@@ -255,7 +266,8 @@ export class GameEngine {
     if(enemy.hp<=0){
       this.enemies=this.enemies.filter(e=>e!==enemy);this.money+=enemy.reward;this.score+=enemy.type==='boss'?500:enemy.type==='tank'?48:24;
       this.effects.push({type:'death',x:enemy.x,y:enemy.y,life:.35,max:.35,color:ENEMIES[enemy.type].color});
-      const nearby=this.towers.filter(t=>distance(t,enemy)<TOWERS[t.type].range+20).sort((a,b)=>distance(a,enemy)-distance(b,enemy))[0];
+      const nearby=this.towers.filter(t=>t.type!=='support'&&distance(t,enemy)<TOWERS[t.type].range+20)
+        .sort((a,b)=>distance(a,enemy)-distance(b,enemy))[0];
       if(nearby)nearby.kills++;
       this.callbacks.onEnemyKilled?.(enemy.type);this.callbacks.onSound?.('kill');
     }
@@ -359,6 +371,9 @@ export class GameEngine {
     c.strokeStyle='#f6f0cb99';c.lineWidth=2;c.stroke();
     c.fillStyle='#33453b';c.beginPath();c.arc(0,0,r*.59,0,Math.PI*2);c.fill();
     c.fillStyle=d.color;c.font=`bold ${r+1}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(d.icon,0,1);
+    if(t.type==='support'){
+      c.strokeStyle='#e8fff3';c.lineWidth=1.5;c.beginPath();c.arc(0,0,r*.78,0,Math.PI*2);c.stroke();
+    }
     c.fillStyle='#25382e';c.fillRect(-10,r+6,20,7);c.fillStyle='#e1d587';c.fillRect(-9,r+7,18*t.level/4,5);
     if(this.selectedTower?.id===t.id){c.strokeStyle='#f5f2b5';c.lineWidth=2;c.beginPath();c.arc(0,0,r+5,0,Math.PI*2);c.stroke();}
     c.restore();

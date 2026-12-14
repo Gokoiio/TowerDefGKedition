@@ -22,7 +22,8 @@ export const TOWERS = {
   rapid: { name:'Needler', icon:'✣', description:'Rapid fire · low damage', cost:155, range:125, damage:9, rate:.22, color:'#c3e89b', projectile:'#b6f18c', upgrade:[115,175,240], special:'Excellent against fast groups.' },
   cannon: { name:'Mortar', icon:'◉', description:'Splash damage · slow', cost:220, range:155, damage:52, rate:1.6, splash:60, color:'#edb47a', projectile:'#ffbb71', upgrade:[160,235,320], special:'Explodes for area damage.' },
   ice: { name:'Frost', icon:'❄', description:'Slows enemies on hit', cost:175, range:138, damage:8, rate:.65, slow:.48, color:'#95e0ed', projectile:'#9beaff', upgrade:[125,190,270], special:'Chills targets, reducing their speed.' },
-  lightning: { name:'Arc', icon:'ϟ', description:'Chains through nearby foes', cost:255, range:150, damage:31, rate:1.05, chain:3, color:'#d3a9f4', projectile:'#e2c4ff', upgrade:[185,270,360], special:'One strike can hit three enemies.' }
+  lightning: { name:'Arc', icon:'ϟ', description:'Chains through nearby foes', cost:255, range:150, damage:31, rate:1.05, chain:3, color:'#d3a9f4', projectile:'#e2c4ff', upgrade:[185,270,360], special:'One strike can hit three enemies.' },
+  support: { name:'Beacon', icon:'✥', description:'Boosts nearby towers', cost:280, range:185, rateBoost:.16, rangeBoost:16, color:'#83d7c3', projectile:'#b2f3df', upgrade:[180,250,340], special:'Its aura increases nearby towers’ range and fire rate.' }
 };
 
 export const ENEMIES = {
