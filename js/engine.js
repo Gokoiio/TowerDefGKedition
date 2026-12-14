@@ -18,6 +18,7 @@ export class GameEngine {
     this.money=650; this.lives=20; this.score=0; this.wave=0; this.towers=[];
     this.enemies=[]; this.projectiles=[]; this.effects=[]; this.waveUnits=[]; this.spawnClock=0;
     this.waveActive=false; this.placement=null; this.selectedTower=null; this.nextId=1; this.gameOver=false;
+    this.initialWaveUnits=0;
     this.challengeWaves=20; this.frame=this.frame.bind(this); this.resize();
     window.addEventListener('resize',()=>this.resize());
   }
@@ -41,12 +42,14 @@ export class GameEngine {
     this.lives=mode==='challenge'?16:20; this.score=0; this.wave=0; this.towers=[];
     this.enemies=[]; this.projectiles=[]; this.effects=[]; this.waveUnits=[]; this.waveActive=false;
     this.spawnClock=0; this.elapsed=0; this.selectedTower=null; this.placement=null; this.paused=false; this.gameOver=false;
+    this.initialWaveUnits=0;
     this.callbacks.onUpdate?.(this.snapshot()); this.draw();
   }
 
   snapshot() {
     return {money:this.money,lives:this.lives,score:this.score,wave:this.wave,remaining:this.enemies.length+this.waveUnits.length,
-      active:this.waveActive,paused:this.paused,progress:this.waveUnits.length ? 0 : (this.waveActive ? .72 : 0),
+      active:this.waveActive,paused:this.paused,
+      progress:this.initialWaveUnits ? clamp(1-(this.enemies.length+this.waveUnits.length)/this.initialWaveUnits,0,1) : 0,
       towers:this.towers,selected:this.selectedTower,placement:this.placement,mode:this.mode,mapIndex:this.mapIndex,
       waveLimit:this.mode==='endless'?'∞':this.mode==='challenge'?this.challengeWaves:30};
   }
@@ -64,7 +67,7 @@ export class GameEngine {
     if (this.waveActive || this.paused || this.gameOver) return false;
     const next=this.wave+1, limit=this.mode==='challenge'?this.challengeWaves:30;
     if (this.mode!=='endless' && next>limit) return false;
-    this.wave=next; this.waveUnits=getWave(next,this.mode,this.mapIndex);
+    this.wave=next; this.waveUnits=getWave(next,this.mode,this.mapIndex);this.initialWaveUnits=this.waveUnits.length;
     this.waveActive=true; this.spawnClock=.25;
     this.callbacks.onWaveStart?.(next); this.emitUpdate(); this.draw(); return true;
   }
