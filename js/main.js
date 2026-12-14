@@ -90,7 +90,7 @@ function updateGameUI(state,force=false) {
   $('wave').innerHTML=`${state.wave}<span> / ${state.waveLimit}</span>`;
   $('wave-badge').textContent=`WAVE ${String(state.wave+1).padStart(2,'0')}`;
   $('enemy-count').textContent=`${state.remaining} ENEM${state.remaining===1?'Y':'IES'}`;
-  $('wave-progress').style.width=state.active?(state.remaining?`${Math.max(5,100-state.remaining*2)}%`:'100%'):'0%';
+  $('wave-progress').style.width=state.active||state.progress?`${Math.round(state.progress*100)}%`:'0%';
   $('wave-status').textContent=state.active?'ENEMIES IN THE FIELD':state.wave?'DEFENSES HOLDING':'READY TO DEPLOY';
   const button=$('wave-button'),label=$('wave-button-label');
   button.disabled=state.active||state.paused||state.wave>=state.waveLimit;
