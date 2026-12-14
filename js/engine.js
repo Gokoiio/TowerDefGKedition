@@ -81,7 +81,7 @@ export class GameEngine {
     if (x<24||x>this.worldWidth-24||y<24||y>this.worldHeight-24) return false;
     const map=MAPS[this.mapIndex], path=map.path.map(([px,py])=>({x:px*this.worldWidth,y:py*this.worldHeight}));
     for(let i=0;i<path.length-1;i++) if(segmentDistance({x,y},path[i],path[i+1])<52) return false;
-    return this.towers.every(t=>distance({x,y},t)<47);
+    return this.towers.every(t=>distance({x,y},t)>=47);
   }
 
   setPlacement(type) { this.placement=type; this.selectedTower=null; this.emitUpdate(); this.draw(); }
@@ -103,6 +103,7 @@ export class GameEngine {
     const tower={id:this.nextId++,type,x,y,level:1,cooldown:.2,invested:data.cost,kills:0,
       targeting:type==='sniper'?'strongest':'first'};
     this.towers.push(tower); this.selectedTower=tower; this.placement=null;
+    this.effects.push({type:'deploy',x,y,life:.55,max:.55,color:data.color,radius:type==='support'?TOWERS.support.range:34});
     this.callbacks.onSound?.('build'); this.callbacks.onAchievementCheck?.('build');
     this.emitUpdate(); this.draw(); return true;
   }
@@ -303,6 +304,17 @@ export class GameEngine {
       c.strokeStyle=valid?'#e0f6a6aa':'#fa9577bb';c.lineWidth=2;c.stroke();
       c.globalAlpha=.72;this.drawTower(c,{...p,type:this.placement,level:1},true);c.globalAlpha=1;
     }
+    for(const tower of this.towers){
+      if(tower.type==='support'){
+        const stats=this.towerStats(tower),pulse=.5+.5*Math.sin(this.animTime*3+tower.id);
+        c.beginPath();c.arc(tower.x,tower.y,stats.range,0,Math.PI*2);
+        c.fillStyle=`rgba(131,215,195,${.025+pulse*.018})`;c.fill();
+        c.strokeStyle=`rgba(178,243,223,${.18+pulse*.18})`;c.lineWidth=1.5;c.setLineDash([7,9]);
+        c.lineDashOffset=-this.animTime*10;c.stroke();c.setLineDash([]);
+        c.beginPath();c.arc(tower.x,tower.y,stats.range*(.55+pulse*.04),0,Math.PI*2);
+        c.strokeStyle='rgba(178,243,223,.08)';c.lineWidth=1;c.stroke();
+      }
+    }
     for(const t of this.towers)if(this.selectedTower?.id===t.id){
       const stats=this.towerStats(t);c.beginPath();c.arc(t.x,t.y,stats.range,0,Math.PI*2);
       c.fillStyle='#d5f09b12';c.fill();c.strokeStyle='#e2f5b277';c.setLineDash([6,7]);c.lineWidth=1.5;c.stroke();c.setLineDash([]);
@@ -408,7 +420,12 @@ export class GameEngine {
   drawEffects(c) {
     for(const e of this.effects){
       const f=1-e.life/e.max;
-      if(e.type==='arc'){
+      if(e.type==='deploy'){
+        c.globalAlpha=1-f;
+        c.strokeStyle=e.color;c.lineWidth=3*(1-f)+1;c.beginPath();
+        c.arc(e.x,e.y,(e.radius||34)*(1-f*.55),0,Math.PI*2);c.stroke();
+        c.globalAlpha=1;
+      }else if(e.type==='arc'){
         c.strokeStyle=e.color;c.lineWidth=3*(1-f);c.beginPath();c.moveTo(e.fromX,e.fromY);
         const dx=e.x-e.fromX,dy=e.y-e.fromY;
         for(let i=1;i<5;i++){const t=i/5;c.lineTo(e.fromX+dx*t+(Math.random()-.5)*12,e.fromY+dy*t+(Math.random()-.5)*12);}
