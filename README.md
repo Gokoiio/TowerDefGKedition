@@ -14,6 +14,6 @@ Open `http://localhost:8000` in a browser. The game saves scores, unlocked battl
 
 ## Play
 
-Choose a defense, then tap or click open ground to place it. Tap a deployed tower to inspect it, upgrade it, sell it, or change its target priority between First, Strongest, and Closest. Rangers and other defenses default to First; Longshot defaults to Strongest. Start each wave when ready; pause or change speed at any time. On desktop, `1`–`6` select a defense, `Space` pauses, and `Esc` cancels placement.
+Choose a defense, then tap or click open ground to place it. Tap a deployed tower to inspect it, upgrade it, sell it, or change its target priority between First, Strongest, and Closest. Rangers and other attacking defenses default to First; Longshot defaults to Strongest. Beacon is a support tower that increases the range and fire rate of nearby defenses; overlapping Beacon auras do not stack. Start each wave when ready; pause or change speed at any time. On desktop, `1`–`7` select a defense, `Space` pauses, and `Esc` cancels placement.
 
 Campaign unlocks three battlefields as you finish each 30-wave operation. Endless continues until the core is lost, and Challenge offers a shorter run with restricted defenses. Relaxed, Standard, and Veteran difficulty settings are available.

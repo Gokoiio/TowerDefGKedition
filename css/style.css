@@ -41,6 +41,9 @@ html,body{background:
 .bottom-bar{border-top-color:#263e46}
 .achievement-line{border-radius:7px;background:rgba(200,239,130,.035);padding:8px;margin-top:auto}
 .panel-separator{margin:10px 0}
+.tower-card:nth-child(7) .tower-glyph{background:#304b48;color:#b2f3df}
+.tower-card[data-type="support"]{border-color:#3a5753}
+.tower-card[data-type="support"]:hover,.tower-card[data-type="support"].selected{border-color:#83d7c3;box-shadow:inset 3px 0 #83d7c3,0 6px 16px rgba(3,10,13,.18)}
 .targeting-control{margin:12px 0 4px}
 .targeting-control>span{display:block;color:#91a69c;font:8px var(--mono);letter-spacing:.8px;margin-bottom:6px}
 .targeting-control>div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:3px;border:1px solid #2d4348;border-radius:7px;background:#14252d}

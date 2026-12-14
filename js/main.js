@@ -125,20 +125,27 @@ function renderSelection(tower,placement) {
 
 function buildDetails(type) {
   const d=TOWERS[type];
+  const stats=type==='support'
+    ? `<div><small>AURA RANGE</small><strong>${d.range}</strong></div><div><small>FIRE RATE</small><strong>+${Math.round(d.rateBoost*100)}%</strong></div><div><small>RANGE BOOST</small><strong>+${d.rangeBoost}</strong></div><div><small>PRICE</small><strong>◆ ${d.cost}</strong></div>`
+    : `<div><small>RANGE</small><strong>${d.range}</strong></div><div><small>DAMAGE</small><strong>${d.damage}</strong></div><div><small>FIRE RATE</small><strong>${(1/d.rate).toFixed(1)}<i>/s</i></strong></div><div><small>PRICE</small><strong>◆ ${d.cost}</strong></div>`;
   return `<div class="panel-heading"><span>DEPLOYMENT INTEL</span><span class="wave-badge">◆ ${d.cost}</span></div>
     <div class="selected-tower-title"><span class="tower-glyph">${d.icon}</span><span><strong>${d.name}</strong><small>READY TO DEPLOY</small></span></div>
     <p class="special-copy">${d.special} Tap open ground to place this defense.</p>
-    <div class="stat-grid"><div><small>RANGE</small><strong>${d.range}</strong></div><div><small>DAMAGE</small><strong>${d.damage}</strong></div><div><small>FIRE RATE</small><strong>${(1/d.rate).toFixed(1)}<i>/s</i></strong></div><div><small>PRICE</small><strong>◆ ${d.cost}</strong></div></div>`;
+    <div class="stat-grid">${stats}</div>`;
 }
 
 function towerDetails(tower) {
   const d=TOWERS[tower.type],stats=engine.towerStats(tower),next=tower.level<4?d.upgrade[tower.level-1]:null;
   const targeting=['first','strongest','closest'];
+  const statGrid=tower.type==='support'
+    ? `<div><small>AURA RANGE</small><strong>${stats.range}</strong></div><div><small>FIRE RATE</small><strong>+${Math.round(stats.rateBoost*100)}%</strong></div><div><small>RANGE BOOST</small><strong>+${stats.rangeBoost}</strong></div><div><small>LEVEL</small><strong>${tower.level} / 4</strong></div>`
+    : `<div><small>RANGE</small><strong>${stats.range}</strong></div><div><small>DAMAGE</small><strong>${stats.damage}</strong></div><div><small>FIRE RATE</small><strong>${(1/stats.rate).toFixed(1)}<i>/s</i></strong></div><div><small>ELIMS</small><strong>${tower.kills}</strong></div>`;
+  const targetingControls=tower.type==='support'?'':`<div class="targeting-control"><span>TARGET PRIORITY</span><div role="group" aria-label="Target priority">${targeting.map(mode=>`<button class="target-button" data-action="target-${mode}" aria-pressed="${tower.targeting===mode}">${mode.toUpperCase()}</button>`).join('')}</div></div>`;
   return `<div class="panel-heading"><span>SELECTED DEFENSE</span><span class="wave-badge">LV ${tower.level}</span></div>
     <div class="selected-tower-title"><span class="tower-glyph">${d.icon}</span><span><strong>${d.name}</strong><small>LEVEL ${tower.level} / 4</small></span></div>
     <p class="special-copy">${d.special}</p>
-    <div class="stat-grid"><div><small>RANGE</small><strong>${stats.range}</strong></div><div><small>DAMAGE</small><strong>${stats.damage}</strong></div><div><small>FIRE RATE</small><strong>${(1/stats.rate).toFixed(1)}<i>/s</i></strong></div><div><small>ELIMS</small><strong>${tower.kills}</strong></div></div>
-    <div class="targeting-control"><span>TARGET PRIORITY</span><div role="group" aria-label="Target priority">${targeting.map(mode=>`<button class="target-button" data-action="target-${mode}" aria-pressed="${tower.targeting===mode}">${mode.toUpperCase()}</button>`).join('')}</div></div>
+    <div class="stat-grid">${statGrid}</div>
+    ${targetingControls}
     <div class="upgrade-track">${[1,2,3,4].map(n=>`<i class="${tower.level>=n?'filled':''}"></i>`).join('')}</div>
     <button class="action-button upgrade-button" data-action="upgrade"${!next||engine.money<next?' disabled':''}>${next?`⬆ UPGRADE · ◆ ${next}`:'MAX LEVEL REACHED'}</button>
     <button class="action-button sell-button" data-action="sell">↗ SELL · ◆ ${Math.floor(tower.invested*.65)}</button>
@@ -291,7 +298,7 @@ function bindEvents() {
   document.addEventListener('keydown',event=>{
     if(event.code==='Space'){event.preventDefault();engine.togglePause();$('pause-button').innerHTML=engine.paused?'▶ <span>RESUME</span>':'Ⅱ <span>PAUSE</span>';}
     if(event.key==='Escape'){engine.cancelPlacement();if(engine.selectedTower)engine.selectTower(null);}
-    if(/^[1-6]$/.test(event.key)){
+    if(/^[1-7]$/.test(event.key)){
       const type=towerKeys[Number(event.key)-1];
       if(engine.allowedTowers().includes(type)&&engine.money>=TOWERS[type].cost)engine.setPlacement(type);
     }
