@@ -1,3 +1,5 @@
+import { MAPS } from './data.js';
+
 const KEY = 'towerdefgkedition-save-v1';
 const defaults = {
   unlockedMaps: ['sunmeadow'], completedMaps: [], bestScores: {campaign:0,endless:0,challenge:0},
@@ -33,8 +35,8 @@ export class SaveManager {
 
   completeMap(mapId) {
     if (!this.data.completedMaps.includes(mapId)) this.data.completedMaps.push(mapId);
-    const mapIds = ['sunmeadow','cinder-ridge','frostline'];
-    const next = mapIds[mapIds.indexOf(mapId)+1];
+    const index = MAPS.findIndex(map => map.id === mapId);
+    const next = index >= 0 ? MAPS[index+1]?.id : undefined;
     if (next && !this.data.unlockedMaps.includes(next)) this.data.unlockedMaps.push(next);
     this.persist();
   }
