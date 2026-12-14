@@ -99,7 +99,7 @@ function updateGameUI(state,force=false) {
     const type=card.dataset.type;card.classList.toggle('selected',state.placement===type);
     card.classList.toggle('disabled',state.money<TOWERS[type].cost||!engine.allowedTowers().includes(type));
   });
-  const selectedKey=`${state.selected?`${state.selected.id}:${state.selected.level}:${state.selected.kills}`:'none'}:${state.placement||''}:${state.money}`;
+  const selectedKey=`${state.selected?`${state.selected.id}:${state.selected.level}:${state.selected.kills}:${state.selected.targeting}`:'none'}:${state.placement||''}:${state.money}`;
   if(selectedKey!==lastSelectionKey){lastSelectionKey=selectedKey;renderSelection(state.selected,state.placement);}
   $('best-score').textContent=(save.data.bestScores[state.mode]||0).toLocaleString();
 }
@@ -133,10 +133,12 @@ function buildDetails(type) {
 
 function towerDetails(tower) {
   const d=TOWERS[tower.type],stats=engine.towerStats(tower),next=tower.level<4?d.upgrade[tower.level-1]:null;
+  const targeting=['first','strongest','closest'];
   return `<div class="panel-heading"><span>SELECTED DEFENSE</span><span class="wave-badge">LV ${tower.level}</span></div>
     <div class="selected-tower-title"><span class="tower-glyph">${d.icon}</span><span><strong>${d.name}</strong><small>LEVEL ${tower.level} / 4</small></span></div>
     <p class="special-copy">${d.special}</p>
     <div class="stat-grid"><div><small>RANGE</small><strong>${stats.range}</strong></div><div><small>DAMAGE</small><strong>${stats.damage}</strong></div><div><small>FIRE RATE</small><strong>${(1/stats.rate).toFixed(1)}<i>/s</i></strong></div><div><small>ELIMS</small><strong>${tower.kills}</strong></div></div>
+    <div class="targeting-control"><span>TARGET PRIORITY</span><div role="group" aria-label="Target priority">${targeting.map(mode=>`<button class="target-button" data-action="target-${mode}" aria-pressed="${tower.targeting===mode}">${mode.toUpperCase()}</button>`).join('')}</div></div>
     <div class="upgrade-track">${[1,2,3,4].map(n=>`<i class="${tower.level>=n?'filled':''}"></i>`).join('')}</div>
     <button class="action-button upgrade-button" data-action="upgrade"${!next||engine.money<next?' disabled':''}>${next?`⬆ UPGRADE · ◆ ${next}`:'MAX LEVEL REACHED'}</button>
     <button class="action-button sell-button" data-action="sell">↗ SELL · ◆ ${Math.floor(tower.invested*.65)}</button>
@@ -306,6 +308,7 @@ function handleTowerAction(event) {
   if(button.dataset.action==='upgrade')engine.upgradeTower();
   if(button.dataset.action==='sell')engine.sellTower();
   if(button.dataset.action==='close')engine.selectTower(null);
+  if(button.dataset.action.startsWith('target-'))engine.setTargeting(button.dataset.action.slice(7));
 }
 
 renderMapOptions();
