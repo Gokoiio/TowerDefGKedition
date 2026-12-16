@@ -13,6 +13,24 @@ export const MAPS = [
     id: 'frostline', name: 'Frostline Crossing', short: 'FIELD 03', difficulty: 1.36,
     description: 'A frozen switchback leaves little room for error. Enemies arrive in tighter groups.',
     path: [[.08,.48],[.18,.48],[.18,.18],[.43,.18],[.43,.78],[.68,.78],[.68,.35],[.86,.35],[.86,.62],[.91,.62]]
+  },
+  {
+    id: 'ember-quay', name: 'Ember Quay', short: 'FIELD 04', difficulty: 1.52,
+    description: 'A scorched harbor approach winds between the old dry docks and a molten breakwater.',
+    colors: {terrain:['#8e7754','#776344','#63563d'],pathBorder:'#4c493b',pathEdge:'#8f7050',pathFill:'#c59a62',pathDash:'#f1cf8c',debris:'#8a664b',rock:'#564c3e',flower:'#d78754'},
+    path: [[.08,.68],[.26,.68],[.26,.3],[.49,.3],[.49,.75],[.72,.75],[.72,.43],[.91,.43]]
+  },
+  {
+    id: 'mireglass-fen', name: 'Mireglass Fen', short: 'FIELD 05', difficulty: 1.68,
+    description: 'A flooded marsh hides a tight switchback in the reeds. Keep defenses close together.',
+    colors: {terrain:['#657b59','#536b4c','#405a44'],pathBorder:'#414b3c',pathEdge:'#817b52',pathFill:'#b1a66e',pathDash:'#e0d49a',debris:'#77714b',rock:'#515b47',flower:'#d3a26b'},
+    path: [[.08,.35],[.2,.35],[.2,.77],[.43,.77],[.43,.25],[.67,.25],[.67,.62],[.84,.62],[.84,.4],[.92,.4]]
+  },
+  {
+    id: 'starfall-crater', name: 'Starfall Crater', short: 'FIELD 06', difficulty: 1.84,
+    description: 'A meteor-scarred basin forces the enemy column through a long, exposed spiral.',
+    colors: {terrain:['#77728a','#615f79','#4f536d'],pathBorder:'#42465c',pathEdge:'#82745e',pathFill:'#c1a77b',pathDash:'#f0d7a1',debris:'#76634e',rock:'#4b4d65',flower:'#c98b74'},
+    path: [[.08,.7],[.18,.7],[.18,.28],[.4,.28],[.4,.62],[.58,.62],[.58,.2],[.78,.2],[.78,.72],[.91,.72]]
   }
 ];
 

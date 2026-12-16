@@ -294,7 +294,8 @@ export class GameEngine {
   draw() {
     if(!this.ctx)return;
     const c=this.ctx,cw=this.worldWidth,ch=this.worldHeight;c.save();c.setTransform(this.canvas.width/cw,0,0,this.canvas.height/ch,0,0);
-    const bg=c.createLinearGradient(0,0,cw,ch);bg.addColorStop(0,'#83a96b');bg.addColorStop(.55,'#789b60');bg.addColorStop(1,'#698d5b');
+    const terrain=MAPS[this.mapIndex].colors?.terrain||['#83a96b','#789b60','#698d5b'];
+    const bg=c.createLinearGradient(0,0,cw,ch);bg.addColorStop(0,terrain[0]);bg.addColorStop(.55,terrain[1]);bg.addColorStop(1,terrain[2]);
     c.fillStyle=bg;c.fillRect(0,0,cw,ch);
     this.drawTerrain(c);this.drawPath(c);this.drawLandmarks(c);
     if(this.placement){
@@ -327,21 +328,22 @@ export class GameEngine {
   }
 
   drawTerrain(c) {
+    const palette=MAPS[this.mapIndex].colors;
     for(let i=0;i<115;i++){
       const x=(i*173+37)%this.worldWidth,y=(i*251+19)%this.worldHeight,r=8+(i*13%22);
-      c.fillStyle=i%3===0?'#b4c87913':i%3===1?'#304d3214':'#e0d69813';
+      c.fillStyle=i%3===0?`${palette?.flower||'#b4c879'}13`:i%3===1?`${palette?.rock||'#304d32'}14`:`${palette?.pathDash||'#e0d698'}13`;
       c.beginPath();c.ellipse(x,y,r*1.35,r*.65,(i%7)*.4,0,Math.PI*2);c.fill();
     }
     for(let i=0;i<42;i++){
       const x=(i*239+63)%this.worldWidth,y=(i*137+87)%this.worldHeight;
       if(this.nearPath(x,y,57))continue;
       if(i%4===0){
-        c.fillStyle='#53654c';c.beginPath();c.ellipse(x,y+3,10,5,0,0,Math.PI*2);c.fill();
-        c.fillStyle='#a1a48a';c.beginPath();c.ellipse(x-2,y,7,5,-.4,0,Math.PI*2);c.fill();
-        c.fillStyle='#c2c0a3';c.beginPath();c.ellipse(x+3,y-1,4,3,.4,0,Math.PI*2);c.fill();
+        c.fillStyle=palette?.rock||'#53654c';c.beginPath();c.ellipse(x,y+3,10,5,0,0,Math.PI*2);c.fill();
+        c.fillStyle=palette?.pathDash||'#a1a48a';c.beginPath();c.ellipse(x-2,y,7,5,-.4,0,Math.PI*2);c.fill();
+        c.fillStyle=palette?.flower||'#c2c0a3';c.beginPath();c.ellipse(x+3,y-1,4,3,.4,0,Math.PI*2);c.fill();
       }else{
-        c.fillStyle=i%2?'#e6d887':'#ebf0ce';c.beginPath();c.arc(x,y,2,0,Math.PI*2);c.fill();
-        c.fillStyle='#d87c68';c.beginPath();c.arc(x+5,y+2,1.5,0,Math.PI*2);c.fill();
+        c.fillStyle=palette?.pathDash|| (i%2?'#e6d887':'#ebf0ce');c.beginPath();c.arc(x,y,2,0,Math.PI*2);c.fill();
+        c.fillStyle=palette?.flower||'#d87c68';c.beginPath();c.arc(x+5,y+2,1.5,0,Math.PI*2);c.fill();
       }
     }
   }
@@ -352,16 +354,17 @@ export class GameEngine {
   }
 
   drawPath(c) {
+    const palette=MAPS[this.mapIndex].colors;
     const pts=MAPS[this.mapIndex].path.map(([x,y])=>[x*this.worldWidth,y*this.worldHeight]);
     c.lineCap='round';c.lineJoin='round';c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
-    c.strokeStyle='#4f6148';c.lineWidth=70;c.stroke();
-    c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle='#c9a96b';c.lineWidth=60;c.stroke();
-    c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle='#d5bb82';c.lineWidth=49;c.stroke();
-    c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle='#ead69e55';c.lineWidth=2;c.setLineDash([2,12]);c.stroke();c.setLineDash([]);
+    c.strokeStyle=palette?.pathBorder||'#4f6148';c.lineWidth=70;c.stroke();
+    c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=palette?.pathEdge||'#c9a96b';c.lineWidth=60;c.stroke();
+    c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=palette?.pathFill||'#d5bb82';c.lineWidth=49;c.stroke();
+    c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=palette?.pathDash||'#ead69e55';c.lineWidth=2;c.setLineDash([2,12]);c.stroke();c.setLineDash([]);
     for(let i=0;i<pts.length-1;i++){
       const [x,y]=pts[i], [nx,ny]=pts[i+1],len=Math.hypot(nx-x,ny-y);
       for(let d=30;d<len;d+=68){const px=x+(nx-x)*d/len,py=y+(ny-y)*d/len;
-        c.fillStyle='#987e5160';c.beginPath();c.ellipse(px+9,py+10,9,3,.2,0,Math.PI*2);c.fill();}
+        c.fillStyle=palette?.debris?`${palette.debris}60`:'#987e5160';c.beginPath();c.ellipse(px+9,py+10,9,3,.2,0,Math.PI*2);c.fill();}
     }
   }
 
